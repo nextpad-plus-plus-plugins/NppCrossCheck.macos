@@ -38,7 +38,7 @@
 static const std::string newLine = "\r\n";
 
 static const char *PLUGIN_NAME = "NppCrossCheck";
-static const int nbFunc = 1;
+static const int nbFunc = 3;   // CrossCheck | (sep) | About
 
 namespace {
 
@@ -288,6 +288,36 @@ void compareLists() {
     }
 }
 
+// About — native NSAlert (macOS style), with a short usage sample.
+void cmdAbout() {
+    @autoreleasepool {
+        NSAlert *a = [[NSAlert alloc] init];
+        a.alertStyle = NSAlertStyleInformational;
+        a.messageText = @"NppCrossCheck";
+        a.informativeText =
+            @"NppCrossCheck for Notepad++ (macOS port)\n"
+            @"Version 1.0.0\n\n"
+            @"Compares two lists in the current document and appends a report — "
+            @"COMMON, LIST 1 ONLY, LIST 2 ONLY — to the end of the document. "
+            @"Matching is case-insensitive; per-list counts are shown.\n\n"
+            @"How to use:\n"
+            @"1. Type two lists, one item per line, separated by a blank line.\n"
+            @"2. Run Plugins > NppCrossCheck > CrossCheck.\n"
+            @"3. The report is appended at the end of the document.\n\n"
+            @"Example:\n"
+            @"  list 1: apple, banana, cherry, banana\n"
+            @"  list 2: banana, cherry, date\n"
+            @"  -> COMMON: banana (2/1), cherry (1/1)\n"
+            @"  -> LIST 1 ONLY: apple\n"
+            @"  -> LIST 2 ONLY: date\n\n"
+            @"Original Windows plugin by Pablo Lopez (GPL v2)\n"
+            @"macOS port by Andrey Letov\n"
+            @"Project home: https://github.com/nextpad-plus-plus-plugins/NppCrossCheck.macos";
+        [a addButtonWithTitle:@"OK"];
+        [a runModal];
+    }
+}
+
 } // namespace
 
 // ── plugin exports ────────────────────────────────────────────────────────────
@@ -308,6 +338,12 @@ extern "C" NPP_EXPORT void setInfo(NppData data) {
     funcItem[0]._pFunc = compareLists;
     funcItem[0]._init2Check = false;
     funcItem[0]._pShKey = &gShortcut;
+
+    strncpy(funcItem[1]._itemName, "---", NPP_MENU_ITEM_SIZE - 1);
+    funcItem[1]._pFunc = nullptr;
+
+    strncpy(funcItem[2]._itemName, "About...", NPP_MENU_ITEM_SIZE - 1);
+    funcItem[2]._pFunc = cmdAbout;
 }
 
 extern "C" NPP_EXPORT const char *getName() { return PLUGIN_NAME; }
